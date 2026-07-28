@@ -1,15 +1,23 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+)
 
 func main() {
-	mux := http.NewServeMux()
-	mux.HandleFunc(`/update/{metricType}/{metricName}/{metricValue}`, updateHandler)
+	mux := setMux()
 
 	err := http.ListenAndServe(`:8080`, mux)
 	if err != nil {
 		panic(err)
 	}
+}
+
+func setMux() *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc(`/update/{metricType}/{metricName}/{metricValue}`, updateHandler)
+
+	return mux
 }
 
 func updateHandler(w http.ResponseWriter, r *http.Request) {
@@ -26,8 +34,10 @@ func updateHandler(w http.ResponseWriter, r *http.Request) {
 	metricType := r.PathValue("metricType")
 	if metricType == "" {
 		http.Error(w, "MetricType is required!", http.StatusNotFound)
+		return
 	} else if metricType != "gauge" && metricType != "counter" {
 		http.Error(w, "MetricType is invalid!", http.StatusBadRequest)
+		return
 	}
 
 	w.WriteHeader(http.StatusOK)
