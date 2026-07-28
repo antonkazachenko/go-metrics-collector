@@ -50,10 +50,11 @@ type Agent struct {
 	mu      sync.Mutex
 	gauges  StatMap
 	counter int64
+	baseURL string
 }
 
 func main() {
-	var a = &Agent{gauges: make(StatMap)}
+	var a = &Agent{gauges: make(StatMap), baseURL: "http://localhost:8080"}
 
 	// Collect Metrics every two seconds
 	go CollectRoutine(a)
@@ -64,7 +65,7 @@ func main() {
 	for range tickerReporter.C {
 		err := ReportMetrics(a)
 		if err != nil {
-			fmt.Printf(err.Error())
+			fmt.Println("Error message: " + err.Error())
 			return
 		}
 	}
@@ -117,16 +118,17 @@ func ReportMetrics(a *Agent) error {
 	var c = &http.Client{
 		Timeout: 10 * time.Second,
 	}
-	//http://<АДРЕС_СЕРВЕРА>/update/<ТИП_МЕТРИКИ>/<ИМЯ_МЕТРИКИ>/<ЗНАЧЕНИЕ_МЕТРИКИ>
+
 	a.mu.Lock()
 	copyGauge := maps.Clone(a.gauges)
 	copyCounter := a.counter
+	copyBaseUrl := a.baseURL
 	a.mu.Unlock()
 
 	// for gauges
 	for name, value := range copyGauge {
-		linkGauge := fmt.Sprintf("http://localhost:8080/update/gauge/%s/%s",
-			name, strconv.FormatFloat(value, 'f', -1, 64))
+		linkGauge := fmt.Sprintf("%s/update/gauge/%s/%s",
+			copyBaseUrl, name, strconv.FormatFloat(value, 'f', -1, 64))
 
 		respGauge, err := c.Post(linkGauge, "text/plain", nil)
 		if err != nil {
@@ -144,7 +146,7 @@ func ReportMetrics(a *Agent) error {
 	}
 
 	// for counters
-	linkCounter := fmt.Sprintf("http://localhost:8080/update/counter/PollCount/%d", copyCounter)
+	linkCounter := fmt.Sprintf("%s/update/counter/PollCount/%d", copyBaseUrl, copyCounter)
 	respCounter, err := c.Post(linkCounter, "text/plain", nil)
 
 	if err != nil {
