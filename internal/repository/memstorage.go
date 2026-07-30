@@ -1,0 +1,28 @@
+package repository
+
+type MemStorage struct {
+	gauge   map[string]float64
+	counter map[string]int64
+}
+
+func (m MemStorage) UpdateGauge(name string, value float64) {
+	m.gauge[name] = value
+}
+
+func (m MemStorage) UpdateCounter(name string, value int64) {
+	m.counter[name] += value
+}
+
+func (m MemStorage) GetGauge(name string) (float64, bool) {
+	val, ok := m.gauge[name]
+	return val, ok
+}
+
+func (m MemStorage) GetCounter(name string) (int64, bool) {
+	val, ok := m.counter[name]
+	return val, ok
+}
+
+func (m MemStorage) GetAll() (map[string]float64, map[string]int64) {
+	return m.gauge, m.counter
+}

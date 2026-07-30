@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -48,6 +49,24 @@ func TestCollectGauges(t *testing.T) {
 			assert.Equal(t, tt.a.counter, int64(1))
 			CollectGauges(tt.a)
 			assert.Equal(t, tt.a.counter, int64(2))
+		})
+	}
+}
+
+func TestReportMetrics(t *testing.T) {
+	type args struct {
+		a *Agent
+	}
+	tests := []struct {
+		name    string
+		args    args
+		wantErr assert.ErrorAssertionFunc
+	}{
+		// TODO: Add test cases.
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.wantErr(t, ReportMetrics(tt.args.a), fmt.Sprintf("ReportMetrics(%v)", tt.args.a))
 		})
 	}
 }
