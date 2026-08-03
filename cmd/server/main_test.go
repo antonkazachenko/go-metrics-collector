@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -55,10 +56,10 @@ func Test_updateHandler(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			router := setMux()
+			router := chi.NewRouter()
 			recorder := httptest.NewRecorder()
-			target := fmt.Sprintf("http://localhost:8080/update/%s/RandomValue/44", tt.tester.metricType)
-			log.Printf("http://localhost:8080/update/%s/RandomValue/44", tt.tester.metricType)
+			target := fmt.Sprintf("/update/%s/RandomValue/44", tt.tester.metricType)
+			log.Printf(target)
 			request := httptest.NewRequest(tt.tester.method, target, nil)
 			request.Header.Add("Content-Type", tt.tester.textType)
 			router.ServeHTTP(recorder, request)

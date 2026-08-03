@@ -54,25 +54,51 @@ type Agent struct {
 }
 
 func main() {
+	parseFlags()
+
+	if err := run(); err != nil {
+		panic(err)
+	}
+
+}
+
+func run() error {
 	var a = &Agent{gauges: make(StatMap), baseURL: "http://localhost:8080"}
 
 	// Collect Metrics every two seconds
 	go CollectRoutine(a)
 
+	// Convert flags
+	reportIntervalInt, err := strconv.Atoi(reportInterval)
+
+	if err != nil {
+		fmt.Println("Error message: " + err.Error())
+		reportIntervalInt = 10
+	}
+
 	// Report Metrics every ten seconds
-	tickerReporter := time.NewTicker(10 * time.Second)
+	tickerReporter := time.NewTicker(time.Duration(reportIntervalInt) * time.Second)
 	defer tickerReporter.Stop()
 	for range tickerReporter.C {
 		err := ReportMetrics(a)
 		if err != nil {
 			fmt.Println("Error message: " + err.Error())
-			return
+			return err
 		}
 	}
+
+	return nil
 }
 
 func CollectRoutine(a *Agent) {
-	ticker := time.NewTicker(2 * time.Second)
+	pollIntervalInt, err := strconv.Atoi(pollInterval)
+
+	if err != nil {
+		fmt.Println("Error message: " + err.Error())
+		pollIntervalInt = 2
+	}
+
+	ticker := time.NewTicker(time.Duration(pollIntervalInt) * time.Second)
 	defer ticker.Stop()
 	for range ticker.C {
 		CollectGauges(a)

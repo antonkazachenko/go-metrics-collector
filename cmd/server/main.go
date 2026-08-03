@@ -9,14 +9,20 @@ import (
 )
 
 func main() {
+	parseFlags()
+
+	if err := run(); err != nil {
+		panic(err)
+	}
+
+}
+
+func run() error {
 	r := chi.NewRouter()
 	m := repository.MemStorage{}
 
 	r.Get("/", handler.GetAllHandler(m))
 	r.Get("/value/{metricType}/{metricName}", handler.GetMetricHandler(m))
 	r.Post("/update/{metricType}/{metricName}/{metricValue}", handler.UpdateHandler(m))
-}
-
-func getAllHandler(rw http.ResponseWriter, r *http.Request) {
-
+	return http.ListenAndServe(flagRunAddr, r)
 }
