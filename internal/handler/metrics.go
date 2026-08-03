@@ -28,7 +28,7 @@ func GetMetricHandler(s Storage) http.HandlerFunc {
 				return
 			}
 
-			_, err := io.WriteString(rw, fmt.Sprintf("gauge = %s", strconv.FormatFloat(gauge, 'f', -1, 64)))
+			_, err := io.WriteString(rw, fmt.Sprintf("%s", strconv.FormatFloat(gauge, 'f', -1, 64)))
 			if err != nil {
 				http.Error(rw, "Error writing the response", http.StatusInternalServerError)
 			}
@@ -40,7 +40,7 @@ func GetMetricHandler(s Storage) http.HandlerFunc {
 				return
 			}
 
-			_, err := io.WriteString(rw, fmt.Sprintf("counter = %d", counter))
+			_, err := io.WriteString(rw, fmt.Sprintf("%d", counter))
 			if err != nil {
 				http.Error(rw, "Error writing the response", http.StatusInternalServerError)
 			}
@@ -58,10 +58,10 @@ func UpdateHandler(s Storage) http.HandlerFunc {
 			return
 		}
 
-		if r.Header.Get("Content-Type") != `text/plain` {
-			http.Error(w, "Only text/plain requests are allowed!", http.StatusUnsupportedMediaType)
-			return
-		}
+		//if r.Header.Get("Content-Type") != `text/plain` {
+		//	http.Error(w, "Only text/plain requests are allowed!", http.StatusUnsupportedMediaType)
+		//	return
+		//}
 
 		metricType := chi.URLParam(r, "metricType")
 		if metricType == "" {
