@@ -18,11 +18,19 @@ func main() {
 }
 
 func run() error {
-	r := chi.NewRouter()
+	r := setMux()
+
+	return http.ListenAndServe(flagRunAddr, r)
+}
+
+func setMux() *chi.Mux {
 	m := repository.NewMemStorage()
+
+	r := chi.NewRouter()
 
 	r.Get("/", handler.GetAllHandler(m))
 	r.Get("/value/{metricType}/{metricName}", handler.GetMetricHandler(m))
 	r.Post("/update/{metricType}/{metricName}/{metricValue}", handler.UpdateHandler(m))
-	return http.ListenAndServe(flagRunAddr, r)
+
+	return r
 }
