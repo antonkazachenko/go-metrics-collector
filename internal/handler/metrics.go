@@ -2,6 +2,7 @@ package handler
 
 import (
 	"fmt"
+	"html/template"
 	"io"
 	"net/http"
 	"strconv"
@@ -15,6 +16,11 @@ type Storage interface {
 	GetGauge(name string) (float64, bool)
 	GetCounter(name string) (int64, bool)
 	GetAll() (map[string]float64, map[string]int64)
+}
+
+type PageData struct {
+	Gauges   map[string]float64
+	Counters map[string]int64
 }
 
 func GetMetricHandler(s Storage) http.HandlerFunc {
@@ -73,11 +79,17 @@ func UpdateHandler(s Storage) http.HandlerFunc {
 		}
 
 		metricName := chi.URLParam(r, "metricName")
+
+		if metricName == "" {
+			http.Error(w, "Metric name can't be empty", http.StatusNotFound)
+			return
+		}
+
 		if metricType == "gauge" {
 			metricValueString := chi.URLParam(r, "metricValue")
 			metricValue, err := strconv.ParseFloat(metricValueString, 64)
 			if err != nil {
-				http.Error(w, "Error converting the value to int64", http.StatusBadRequest)
+				http.Error(w, "Error converting the value to float64", http.StatusBadRequest)
 				return
 			}
 			s.UpdateGauge(metricName, metricValue)
@@ -85,7 +97,7 @@ func UpdateHandler(s Storage) http.HandlerFunc {
 			metricValueString := chi.URLParam(r, "metricValue")
 			metricValue, err := strconv.ParseInt(metricValueString, 10, 64)
 			if err != nil {
-				http.Error(w, "Error converting the value to float64", http.StatusBadRequest)
+				http.Error(w, "Error converting the value to int64", http.StatusBadRequest)
 				return
 			}
 			s.UpdateCounter(metricName, metricValue)
@@ -97,16 +109,20 @@ func UpdateHandler(s Storage) http.HandlerFunc {
 func GetAllHandler(s Storage) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		gaugeMap, counterMap := s.GetAll()
-		_, err := fmt.Fprintf(w, "%v", gaugeMap)
+
+		tmpl, err := template.ParseFiles("web/templates/index.html")
+
 		if err != nil {
-			http.Error(w, "Error converting the value to float64", http.StatusInternalServerError)
+			http.Error(w, "Error reading HTML template", http.StatusInternalServerError)
 			return
 		}
-		_, err = fmt.Fprintf(w, "%+v", counterMap)
+
+		err = tmpl.Execute(w, PageData{Gauges: gaugeMap, Counters: counterMap})
 		if err != nil {
-			http.Error(w, "Error converting the value to float64", http.StatusInternalServerError)
+			http.Error(w, "Error generating HTML template", http.StatusInternalServerError)
 			return
 		}
+
 		w.WriteHeader(http.StatusOK)
 	}
 }
