@@ -28,11 +28,11 @@ func Test_updateHandler(t *testing.T) {
 			tester: Tester{method: "GET", textType: "text/plain", metricType: "counter"},
 		},
 		// Wrong text type
-		{
-			name:   "Wrong text type",
-			want:   http.StatusUnsupportedMediaType,
-			tester: Tester{method: "POST", textType: "application/json", metricType: "counter"},
-		},
+		//{
+		//	name:   "Wrong text type",
+		//	want:   http.StatusUnsupportedMediaType,
+		//	tester: Tester{method: "POST", textType: "application/json", metricType: "counter"},
+		//},
 		// Missing metric type
 		{
 			name:   "Missing metric type",

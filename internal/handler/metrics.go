@@ -58,10 +58,10 @@ func UpdateHandler(s Storage) http.HandlerFunc {
 			return
 		}
 
-		if r.Header.Get("Content-Type") != `text/plain` {
-			http.Error(w, "Only text/plain requests are allowed!", http.StatusUnsupportedMediaType)
-			return
-		}
+		//if r.Header.Get("Content-Type") != `text/plain` {
+		//	http.Error(w, "Only text/plain requests are allowed!", http.StatusUnsupportedMediaType)
+		//	return
+		//}
 
 		metricType := chi.URLParam(r, "metricType")
 		if metricType == "" {
