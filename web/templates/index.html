@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Metrics</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; background: #fafafa; color: #222; }
+        h1 { font-size: 1.4rem; }
+        h2 { font-size: 1rem; margin-top: 2rem; color: #555; }
+        table { border-collapse: collapse; width: 100%; max-width: 600px; background: #fff; }
+        th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #eee; }
+        th { background: #f0f0f0; font-weight: 600; }
+        td.value { font-family: ui-monospace, monospace; text-align: right; }
+        tr:hover { background: #fbfbfb; }
+    </style>
+</head>
+<body>
+<h1>Metrics</h1>
+
+<h2>Gauges</h2>
+<table>
+    <tr><th>Name</th><th>Value</th></tr>
+    {{ range $name, $value := .Gauges }}
+    <tr><td>{{ $name }}</td><td class="value">{{ $value }}</td></tr>
+    {{ end }}
+</table>
+
+<h2>Counters</h2>
+<table>
+    <tr><th>Name</th><th>Value</th></tr>
+    {{ range $name, $value := .Counters }}
+    <tr><td>{{ $name }}</td><td class="value">{{ $value }}</td></tr>
+    {{ end }}
+</table>
+</body>
+</html>
