@@ -77,7 +77,7 @@ func UpdateHandler(s Storage) http.HandlerFunc {
 			metricValueString := chi.URLParam(r, "metricValue")
 			metricValue, err := strconv.ParseFloat(metricValueString, 64)
 			if err != nil {
-				http.Error(w, "Error converting the value to int64", http.StatusInternalServerError)
+				http.Error(w, "Error converting the value to int64", http.StatusBadRequest)
 				return
 			}
 			s.UpdateGauge(metricName, metricValue)
@@ -85,7 +85,7 @@ func UpdateHandler(s Storage) http.HandlerFunc {
 			metricValueString := chi.URLParam(r, "metricValue")
 			metricValue, err := strconv.ParseInt(metricValueString, 10, 64)
 			if err != nil {
-				http.Error(w, "Error converting the value to float64", http.StatusInternalServerError)
+				http.Error(w, "Error converting the value to float64", http.StatusBadRequest)
 				return
 			}
 			s.UpdateCounter(metricName, metricValue)

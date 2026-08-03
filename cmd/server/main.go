@@ -19,7 +19,7 @@ func main() {
 
 func run() error {
 	r := chi.NewRouter()
-	m := repository.MemStorage{}
+	m := repository.NewMemStorage()
 
 	r.Get("/", handler.GetAllHandler(m))
 	r.Get("/value/{metricType}/{metricName}", handler.GetMetricHandler(m))
