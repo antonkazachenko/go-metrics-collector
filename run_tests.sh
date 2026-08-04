@@ -32,4 +32,12 @@ $METRICSTEST -test.v -test.run="^TestIteration4$" \
   -server-port=$SERVER_PORT \
   -source-path=.
 
+echo "== Iteration 5 =="
+SERVER_PORT=$(shuf -i 20000-40000 -n 1)
+$METRICSTEST -test.v -test.run="^TestIteration5$" \
+  -agent-binary-path=cmd/agent/agent \
+  -binary-path=cmd/server/server \
+  -server-port=$SERVER_PORT \
+  -source-path=.
+
 echo "== All iterations done =="

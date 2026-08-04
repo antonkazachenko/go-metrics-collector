@@ -9,7 +9,10 @@ import (
 )
 
 func main() {
-	parseFlags()
+	err := parseFlags()
+	if err != nil {
+		panic(err)
+	}
 
 	if err := run(); err != nil {
 		panic(err)
